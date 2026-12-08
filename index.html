@@ -1,411 +1,207 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>新体力テスト 記録用紙</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14374a"><meta name="description" content="小学校の新体力テスト記録用紙を、名簿からA4・B4・A3に作成。全種目・種目別・個人別に対応した無料の印刷ツール。">
+<title>新体力テスト 記録用紙メーカー｜まなびたね</title>
 <style>
-:root{
-  --row-even:#eef5fc;--row-odd:#ffffff;
-  --hd:#1a3a5c;--hd2:#2d6a9f;--hd2t:#e8f4fd;
-  --hdsub:#1b4f80;--namebg:#ddeeff;
-  --border:#b0cce4;--bdark:#2d6a9f;--bsep:#1a3a5c;
-  --font:'Noto Sans JP',sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:var(--font);background:#dde4ef;}
-
-.toolbar{
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  background:var(--hd);color:white;padding:9px 16px;
-  position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.35);
-}
-.toolbar h1{font-size:13px;font-weight:700;letter-spacing:.06em;white-space:nowrap;}
-.tlbl{font-size:12px;color:#b8d8f5;display:flex;align-items:center;gap:5px;white-space:nowrap;}
-.tlbl select,.tlbl input{
-  font-size:12px;padding:4px 6px;border-radius:5px;
-  border:1px solid #99b;background:white;color:#222;font-family:var(--font);
-}
-.tlbl select{width:68px;}.tlbl input{width:128px;}
-.btn-print{
-  background:#27ae60;color:white;border:none;
-  padding:7px 15px;border-radius:6px;font-size:12px;font-weight:700;
-  cursor:pointer;letter-spacing:.04em;margin-left:auto;white-space:nowrap;
-}
-.btn-print:hover{background:#1e9450;}
-
-.page-wrap{
-  display:flex;gap:10px;align-items:flex-start;
-  max-width:1680px;margin:12px auto;padding:0 8px;
-}
-
-.roster-panel{
-  background:white;border-radius:10px;border:2px solid #7da832;
-  min-width:190px;max-width:205px;flex-shrink:0;
-  box-shadow:0 2px 10px rgba(0,0,0,.09);overflow:hidden;
-}
-.roster-hd{background:#7da832;color:white;padding:7px 11px;font-size:12px;font-weight:700;letter-spacing:.05em;}
-
-
-.roster-hint{font-size:10px;color:#3d6210;padding:5px 9px;background:#f3f9e3;border-bottom:1px solid #cce070;line-height:1.65;}
-.roster-ta{
-  width:100%;min-height:260px;border:none;resize:vertical;
-  font-family:var(--font);font-size:12px;padding:7px 9px;
-  color:#1a3a5c;background:#f7fce5;outline:none;line-height:2.1;
-}
-.roster-ta:focus{background:#fffde7;}
-.btn-apply{width:100%;padding:8px;background:var(--hd);color:white;border:none;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.04em;}
-.btn-apply:hover{background:var(--hd2);}
-
-.sheet-wrap{flex:1;background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 18px rgba(0,0,0,.11);min-width:0;}
-.sheet-hd{background:var(--hd);color:white;text-align:center;padding:9px 16px 6px;}
-.sheet-hd .ttl{font-size:17px;font-weight:700;letter-spacing:.14em;}
-.sheet-hd .sub{font-size:10.5px;color:#9fc9f0;margin-top:2px;letter-spacing:.06em;}
-
-.date-row{
-  background:var(--namebg);border-bottom:2px solid var(--bdark);
-  padding:5px 18px;font-size:12px;color:#1a3a5c;font-weight:600;
-  display:flex;align-items:center;gap:5px;
-}
-.date-inp{
-  background:transparent;border:none;border-bottom:1.5px solid var(--bdark);
-  font-size:12px;color:#1a3a5c;padding:1px 4px;font-family:var(--font);outline:none;width:155px;
-}
-.date-inp:focus{background:#fffde7;}
-
-.tbl-scroll{overflow-x:auto;}
-
-table.rec{width:100%;border-collapse:collapse;font-size:10.5px;table-layout:fixed;}
-table.rec th{
-  background:var(--hd2);color:var(--hd2t);
-  padding:4px 1px;text-align:center;border:1px solid var(--bdark);
-  font-size:9.5px;font-weight:700;vertical-align:middle;line-height:1.3;
-}
-table.rec th.h-dark{background:#112c47;color:#cde;}
-table.rec th.h-sub{background:var(--hdsub);color:#b8d8f5;font-size:8px;padding:3px 1px;}
-
-table.rec td{border:1px solid var(--border);padding:2px 1px;text-align:center;vertical-align:middle;height:25px;}
-table.rec tr:nth-child(even) td{background:var(--row-even);}
-table.rec tr:nth-child(odd)  td{background:var(--row-odd);}
-
-table.rec td.td-no{color:#bbb;font-size:9px;background:#f0f4f9!important;}
-table.rec td.td-name{
-  background:var(--namebg)!important;text-align:left;font-weight:600;
-  font-size:11.5px;color:#1a3a5c;padding:2px 5px;white-space:nowrap;
-  overflow:hidden;border:1px solid var(--bdark);
-  /* フォント自動縮小はJSで処理するためmin-font-sizeを下限に */
-}
-/* 名前の自動縮小ラッパー */
-.name-fit{
-  display:inline-block;width:100%;
-  white-space:nowrap;overflow:hidden;
-  line-height:1.2;
-  font-size:inherit;
-  /* transform-originを左にしてはみ出し防止 */
-  transform-origin:left center;
-}
-table.rec tfoot td{background:#c4daf2!important;font-weight:700;font-size:9.5px;color:#1a3a5c;height:21px;}
-
-/* 画面表示用列幅 */
-.w-no  {width:20px;}
-.w-name{width:130px;}
-.w-s   {width:52px;}
-
-.sep-r{border-right:2px solid var(--bsep)!important;}
-
-.foot-note{font-size:9.5px;color:#888;padding:4px 12px;border-top:1px solid #dde;text-align:right;}
-
-/* ==========================================
-   印刷最適化 B4横 (364×257mm, margin 6mm)
-   印刷域: 352×245mm = 997.9pt × 694.6pt
-
-   列構成:
-     No(1) + 名前×2(2) + スコア15列 = 18列
-     ※合計点列なし
-
-   スコア15列内訳:
-     握力4 + 上体2 + 長座1 + 反復2 + シャトル1 + 50m1 + 幅2 + 球2 = 15
-
-   幅配分:
-     No    = 10pt
-     名前  = 75pt × 2 = 150pt
-     スコア = (997.9 - 10 - 150) / 15 = 55.9pt ≈ 56pt
-   合計: 10 + 150 + 56×15 = 1000pt ≒ 997.9pt ✓
-   ========================================== */
+:root{font-family:"BIZ UDPGothic","Yu Gothic",Meiryo,system-ui,sans-serif;color:#173747;background:#edf2f4;font-size:15px;--ink:#173747;--accent:#086b72;--line:#d4e1e5;--paper-w:364mm;--paper-h:257mm;--row-h:6.5mm}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}a{color:#086b72}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #e1a329;outline-offset:3px}button{color:inherit}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}fieldset{margin:0;padding:0;border:0;min-width:0}legend,label.field{font-weight:700;font-size:.9rem}small,.muted{color:#526c78;font-size:.79rem;line-height:1.55}.brandbar{background:#14374a;color:#fff;padding:16px clamp(16px,3vw,36px);display:flex;justify-content:space-between;align-items:center;gap:12px}.brandbar a{color:#fff;text-decoration:none;font-size:.83rem;letter-spacing:.1em}.brandbar h1{font-size:clamp(1.05rem,2.6vw,1.5rem);margin:4px 0 0;letter-spacing:.02em}.brandbar p{margin:5px 0 0;color:#c5dfe3;font-size:.8rem}.version{font-size:.75rem;white-space:nowrap;color:#c5dfe3}
+.workspace{max-width:1800px;display:grid;grid-template-columns:minmax(300px,355px) minmax(0,1fr);gap:18px;margin:0 auto;padding:18px}.settings{display:grid;gap:12px;align-content:start}.panel,.preview-head{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 2px 6px #193c4d08}.panel h2,.preview-head h2{font-size:1rem;margin:0 0 12px}.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e0efef;color:#086b72;margin-right:7px;font-size:.84rem}.stack{display:grid;gap:12px}.choice{display:grid;gap:6px}.buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.buttons.six{grid-template-columns:repeat(6,minmax(0,1fr))}.buttons.two{grid-template-columns:repeat(2,minmax(0,1fr))}.pick,.secondary{border:1px solid #c6d7de;border-radius:8px;min-height:42px;padding:7px 4px;background:#fff;font-size:.88rem;font-weight:700}.pick[aria-pressed=true]{background:#e2f2f1;border:2px solid #086b72;color:#075c62}.pick:hover,.secondary:hover{background:#eef6f7}.modes{display:grid;gap:7px}.mode{display:grid;grid-template-columns:34px 1fr;align-items:center;text-align:left;gap:8px;padding:9px 11px;min-height:57px}.mode .symbol{font-size:1.35rem;text-align:center}.mode strong,.mode small{display:block}.mode small{font-weight:400;margin-top:2px}.field{display:grid;gap:5px}.field input:not([type=checkbox]),textarea{border:1px solid #c6d7de;background:#fff;border-radius:8px;padding:9px 10px;width:100%;color:var(--ink);min-height:42px}.field input::placeholder,textarea::placeholder{color:#748994}textarea{min-height:155px;resize:vertical;line-height:1.65}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions .secondary{flex:1;min-width:70px;padding:7px 9px}.status{font-size:.81rem;min-height:1.3em;color:#175c61;line-height:1.55;white-space:pre-line}.status.warning{color:#855000}.status.error{color:#9b2828}.check{display:flex;align-items:center;gap:8px;font-size:.86rem;min-height:30px}.station-picks{display:grid;grid-template-columns:1fr 1fr;gap:6px}.station-picks .pick{font-size:.78rem;padding:8px 4px}.privacy{border-top:1px solid #e2eaed;padding-top:9px;margin:0}.preview{min-width:0;align-self:start;position:sticky;top:10px}.preview-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}.preview-head h2{margin:0}.preview-head .muted{margin:4px 0 0}.print{background:#086b72;color:white;border:0;border-radius:9px;min-height:46px;padding:10px 18px;font-weight:700;white-space:nowrap;font-size:.96rem}.print:hover{background:#075b62}.print-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.print-actions .secondary{padding:6px 10px}.preview-scroll{background:#dce5e8;padding:12px;overflow:auto;max-height:calc(100vh - 155px);border-radius:12px;border:1px solid #cbd8de}.pages{width:max-content;margin:0 auto;zoom:var(--zoom,1)}.empty-preview{padding:40px 24px;text-align:center;color:#526c78}.sheet{width:var(--paper-w);min-height:var(--paper-h);padding:8mm;margin:0 auto 14px;background:#fff;box-shadow:0 3px 13px #17374720;color:#142e3a;font-family:"BIZ UDPGothic","Yu Gothic",Meiryo,sans-serif;--table-head:#e0eef0;--table-sub:#f0f6f6;--table-border:#758c94;--table-strong:#365c69;--table-alt:#f8fbfc}
+.sheet.mono{color:#111;--table-head:#e9e9e9;--table-sub:#f5f5f5;--table-border:#777;--table-strong:#333;--table-alt:#fff}.sheet-top{display:flex;align-items:flex-end;justify-content:space-between;gap:4mm;border-bottom:1.1mm solid var(--table-strong);padding-bottom:2mm;margin-bottom:3mm}.sheet-title{font-size:15pt;font-weight:800;line-height:1.25;margin:0}.sheet-sub{font-size:8.5pt;margin-top:1mm;line-height:1.3;overflow-wrap:anywhere}.page-no{font-size:8pt;text-align:right;white-space:nowrap}.rec{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;border:1px solid var(--table-strong)}.rec th,.rec td{border:1px solid var(--table-border);text-align:center;padding:1mm 0.65mm;line-height:1.15;vertical-align:middle}.rec thead th{font-size:8.2pt;background:var(--table-head);font-weight:700;overflow-wrap:anywhere}.rec .subhead th{background:var(--table-sub);font-size:7.2pt;padding:.8mm .5mm}.rec .sep{border-right:1.6px solid var(--table-strong)}.rec td{height:var(--row-h);font-size:9pt}.rec tbody tr:nth-child(even) td{background:var(--table-alt)}.rec .name{text-align:left;padding-left:1.3mm;overflow-wrap:anywhere;word-break:break-word;font-size:8.5pt;font-weight:600}.rec .name.long{font-size:7.2pt}.rec .num{font-size:8pt}.rec tfoot td{height:6mm;background:var(--table-sub);font-size:7pt;font-weight:700}.sheet-note{margin:2mm 0 0;font-size:7.1pt;line-height:1.35;color:inherit}.sheet-note .rule{display:block;margin-top:.8mm}.cards{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.student-card{border:1px solid var(--table-strong);border-radius:1.5mm;overflow:hidden;break-inside:avoid;padding:2.2mm}.card-name{font-size:10pt;font-weight:700;display:flex;gap:3mm;margin:0 0 1.5mm;line-height:1.2;overflow-wrap:anywhere;word-break:break-word}.card-name b{flex:0 0 auto}.card-record{border-collapse:collapse;table-layout:fixed;width:100%;font-size:8pt}.card-record td,.card-record th{border:1px solid var(--table-border);height:6mm;padding:.6mm;text-align:center;line-height:1.1}.card-record th{background:var(--table-head);text-align:left;font-size:8pt;padding-left:1mm;overflow-wrap:anywhere}.card-record .attempt{font-size:6pt;background:var(--table-sub);height:4mm}.card-record .no-slot{background:var(--table-sub)}.card-memo{font-size:7.5pt;margin-top:1.5mm;min-height:4mm;border-bottom:1px solid var(--table-border)}.footer{margin:15px auto;text-align:center;padding:0 12px;color:#526c78;font-size:.8rem}.footer a{margin:0 5px}.hide,[hidden]{display:none!important}
+@media(max-width:900px){.workspace{grid-template-columns:1fr;padding:10px;gap:12px}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}.preview{position:static}.preview-scroll{max-height:75vh}}
+@media(max-width:580px){.settings{grid-template-columns:1fr}.brandbar{padding:12px}.brandbar p{font-size:.75rem}.preview-head{align-items:stretch}.print-actions .print{flex:1}.buttons.six .pick{min-height:44px}.preview-scroll{padding:8px}.workspace{padding:8px}.version{display:none}}
 @media print{
-  body{background:white;}
-  .toolbar,.roster-panel{display:none!important;}
-  .page-wrap{display:block;padding:0;margin:0;max-width:100%;height:100%;}
-  .sheet-wrap{border-radius:0;box-shadow:none;height:100%;}
-  /* 用紙縦いっぱいにテーブルを広げる */
-  .sheet-hd{padding:4px 0 2px;}
-  .sheet-hd .ttl{font-size:11pt;letter-spacing:.1em;}
-  .sheet-hd .sub{font-size:7pt;}
-  .date-row{padding:3px 8px;font-size:8pt;}
-  .tbl-scroll{overflow:visible;height:calc(100% - 60pt);}
-  table.rec{
-    font-size:6.5pt;table-layout:fixed;width:100%;
-    /* 縦いっぱいに広げる */
-    height:calc(100vh - 60pt);
-    border-collapse:collapse;
-  }
-  table.rec th{font-size:5.8pt;padding:2px 1px;line-height:1.2;}
-  table.rec th.h-sub{font-size:5.2pt;padding:2px 0;}
-  /* tdの高さはautoにしてtbodyで均等配分 */
-  table.rec td{padding:1px 0;height:auto;}
-  table.rec tbody{height:100%;}
-  /* tbody内の各trを均等に広げる */
-  table.rec tbody tr{height:1%;}
-  table.rec td.td-name{font-size:7pt;padding:1px 3px;}
-  table.rec td.td-name .name-fit{display:inline-block;width:100%;white-space:nowrap;overflow:hidden;}
-  table.rec td.td-no{font-size:6pt;}
-  table.rec tfoot td{font-size:6pt;height:14pt;}
-  .foot-note{font-size:6pt;padding:2px 6px;}
-  .w-no  {width:10pt!important;}
-  .w-name{width:75pt!important;}
-  .w-s   {width:56pt!important;}
-  @page{size:B4 landscape;margin:6mm;}
+ html,body{margin:0!important;padding:0!important;background:white!important;height:auto!important;overflow:visible!important}
+ .brandbar,.settings,.preview-head,.footer,.empty-preview{display:none!important}
+ .workspace,.preview,.preview-scroll,.pages{display:block!important;position:static!important;max-width:none!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;zoom:1!important;background:white!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important}
+ .sheet{width:auto!important;min-height:0!important;padding:0!important;margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .sheet:last-child{break-after:auto;page-break-after:auto}.sheet-top,.rec tr,.student-card{break-inside:avoid;page-break-inside:avoid}.rec thead{display:table-header-group}
 }
-</style>
-</head>
-<body>
-
-<div class="toolbar">
-  <h1>🏃 新体力テスト 記録用紙</h1>
-  <label class="tlbl">学年:
-    <select id="grade-sel" onchange="updateTitle()">
-      <option>1年</option><option>2年</option><option>3年</option>
-      <option>4年</option><option>5年</option><option>6年</option>
-    </select>
-  </label>
-  <label class="tlbl">クラス:
-    <select id="class-sel" onchange="updateTitle()">
-      <option>1組</option><option>2組</option><option selected>3組</option>
-    </select>
-  </label>
-  <label class="tlbl">実施日:
-    <input id="date-tb" type="text" placeholder="　年　月　日"
-      oninput="document.getElementById('date-ri').value=this.value">
-  </label>
-  <button class="btn-print" onclick="window.print()">🖨 印刷（B4横）</button>
-</div>
-
-<div class="page-wrap">
-
-  <div class="roster-panel">
-    <div class="roster-hd">📋 名簿貼り付け</div>
-    <div class="roster-hint">
-      GASツールでコピーした<br>
-      氏名リストを貼り付け<br>
-      （1行1名・改行区切り）
-    </div>
-    <textarea class="roster-ta" id="roster-area" placeholder="氏名を貼り付け..."></textarea>
-    <button class="btn-apply" onclick="applyRoster()">↓ 記録用紙に反映</button>
-  </div>
-
-  <div class="sheet-wrap">
-    <div class="sheet-hd">
-      <div class="ttl" id="ttl-main">新体力テスト 記録用紙　1年 3組</div>
-      <div class="sub">文部科学省 新体力テスト実施要項準拠</div>
-    </div>
-    <div class="date-row">
-      実施日：<input class="date-inp" id="date-ri" type="text"
-        placeholder="　　年　　月　　日"
-        oninput="document.getElementById('date-tb').value=this.value">
-    </div>
-
-    <div class="tbl-scroll">
-      <!--
-        スコア列 15列（合計点なし）:
-        握力：右1回目[0] 右2回目[1] 左1回目[2] 左2回目[3]  →sep-r:3
-        上体起こし：1回目[4] 2回目[5]                        →sep-r:5
-        長座体前屈：[6]                                       →sep-r:6
-        反復横とび：1回目[7] 2回目[8]                        →sep-r:8
-        20mシャトル：[9]                                      →sep-r:9
-        50m走：[10]                                           →sep-r:10
-        立ち幅とび：1回目[11] 2回目[12]                      →sep-r:12
-        ボール投げ：1回目[13] 2回目[14]                      →sep-r:14
-      -->
-      <table class="rec">
-        <colgroup>
-          <col class="w-no">
-          <col class="w-name">
-          <col class="w-s"><col class="w-s"><col class="w-s"><col class="w-s">
-          <col class="w-s"><col class="w-s">
-          <col class="w-s">
-          <col class="w-s"><col class="w-s">
-          <col class="w-s">
-          <col class="w-s">
-          <col class="w-s"><col class="w-s">
-          <col class="w-s"><col class="w-s">
-          <col class="w-name">
-        </colgroup>
-        <thead>
-          <tr>
-            <th class="w-no h-dark"   rowspan="3">No.</th>
-            <th class="w-name h-dark" rowspan="3">名　前</th>
-            <!-- 握力 4列 -->
-            <th colspan="4" class="sep-r">握　力（kg）</th>
-            <!-- 上体起こし 2列 -->
-            <th colspan="2" class="sep-r">上体起こし（回）</th>
-            <!-- 長座体前屈 1列 -->
-            <th rowspan="3" class="sep-r">長座体前屈<br><small>cm</small></th>
-            <!-- 反復横とび 2列 -->
-            <th colspan="2" class="sep-r">反復横とび（点）</th>
-            <!-- シャトルラン 1列 -->
-            <th rowspan="3" class="sep-r">20mシャトル<br>ラン<br><small>回</small></th>
-            <!-- 50m走 1列 -->
-            <th rowspan="3" class="sep-r">50m走<br><small>秒</small></th>
-            <!-- 立ち幅とび 2列 -->
-            <th colspan="2" class="sep-r">立ち幅とび（cm）</th>
-            <!-- ボール投げ 2列 -->
-            <th colspan="2" class="sep-r">ボール投げ（m）</th>
-            <!-- 右側名前 -->
-            <th class="w-name h-dark" rowspan="3">名　前</th>
-          </tr>
-          <tr>
-            <!-- 握力：右 / 左 -->
-            <th colspan="2" class="sep-r" style="font-size:8.5px;">右　手</th>
-            <th colspan="2" class="sep-r" style="font-size:8.5px;">左　手</th>
-            <!-- 上体起こし -->
-            <th rowspan="2" class="h-sub">1回目</th>
-            <th rowspan="2" class="h-sub sep-r">2回目</th>
-            <!-- 反復横とび -->
-            <th rowspan="2" class="h-sub">1回目</th>
-            <th rowspan="2" class="h-sub sep-r">2回目</th>
-            <!-- 立ち幅とび -->
-            <th rowspan="2" class="h-sub">1回目</th>
-            <th rowspan="2" class="h-sub sep-r">2回目</th>
-            <!-- ボール投げ -->
-            <th rowspan="2" class="h-sub">1回目</th>
-            <th rowspan="2" class="h-sub sep-r">2回目</th>
-          </tr>
-          <tr>
-            <!-- 握力サブ行 -->
-            <th class="h-sub">1回目</th>
-            <th class="h-sub sep-r">2回目</th>
-            <th class="h-sub">1回目</th>
-            <th class="h-sub sep-r">2回目</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-        <tfoot id="tfoot"></tfoot>
-      </table>
-    </div>
-    <div class="foot-note">
-      ※ 握力は右・左それぞれ2回計測。上体起こし・反復横とび・立ち幅とび・ボール投げは2回計測し記録。空欄は見学・欠席。
-    </div>
-  </div>
-</div>
-
+</style><style id="page-css">@page{size:364mm 257mm;margin:8mm}</style>
+</head><body>
+<header class="brandbar"><div><a href="https://manabitane.jp/">まなびたね ｜ 先生の道具箱</a><h1>新体力テスト 記録用紙メーカー</h1><p>名簿から、授業ですぐ使える記録用紙を。</p></div><span class="version">v2.0 · 小学校</span></header>
+<main class="workspace">
+<aside class="settings" aria-label="記録用紙の設定">
+<section class="panel stack"><h2><span class="step">1</span>用紙の種類</h2><div class="modes" id="mode-buttons">
+<button type="button" class="pick mode" data-mode="class" aria-pressed="true"><span class="symbol" aria-hidden="true">▦</span><span><strong>全種目一覧</strong><small>学級全員の8種目を1枚ずつまとめる</small></span></button>
+<button type="button" class="pick mode" data-mode="station" aria-pressed="false"><span class="symbol" aria-hidden="true">▤</span><span><strong>種目別の記録用紙</strong><small>測定場所ごとに配布する</small></span></button>
+<button type="button" class="pick mode" data-mode="individual" aria-pressed="false"><span class="symbol" aria-hidden="true">▣</span><span><strong>個人記録カード</strong><small>児童1人ずつの8種目・1枚4人</small></span></button></div>
+<fieldset id="station-field" hidden><legend>印刷する種目（複数選択可）</legend><div class="station-picks" id="station-buttons"></div><div class="actions" style="margin-top:6px"><button type="button" class="secondary" id="station-all">全選択</button><button type="button" class="secondary" id="station-none">全解除</button></div></fieldset></section>
+<section class="panel stack"><h2><span class="step">2</span>学級・実施日</h2><fieldset class="choice"><legend>学年</legend><div class="buttons six" id="grade-buttons"></div></fieldset><fieldset class="choice"><legend>組</legend><div class="buttons six" id="class-buttons"></div><label class="field"><small>7組以上・特別支援学級などは直接入力</small><input id="class-custom" type="text" value="1組" maxlength="24" autocomplete="off" aria-label="学級名"></label></fieldset>
+<label class="field">学校名（任意）<input id="school" placeholder="例：〇〇小学校" maxlength="60" autocomplete="off"></label><label class="field">実施日（任意）<input id="test-date" placeholder="例：令和8年5月20日" maxlength="45" autocomplete="off"></label></section>
+<section class="panel stack"><h2><span class="step">3</span>名簿</h2><label class="field">名簿を貼り付け<textarea id="roster" spellcheck="false" autocomplete="off" placeholder="1行に1人&#10;またはExcelの出席番号・氏名の2列を貼り付け"></textarea></label>
+<div class="actions"><button type="button" class="secondary" id="file-button">CSV・TXT</button><button type="button" class="secondary" id="demo">サンプル</button><button type="button" class="secondary" id="clear">消去</button></div><input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+<label class="field">名簿なしの場合の空欄人数<input id="blank-count" type="number" min="1" max="300" step="1" value="30" inputmode="numeric"></label>
+<div id="roster-status" class="status" role="status" aria-live="polite"></div><p class="privacy muted">氏名はブラウザ内だけで処理します。アプリは名簿を端末に保存せず、外部送信もしません。共有端末では使用後に「消去」してください。</p></section>
+<section class="panel stack"><h2><span class="step">4</span>印刷レイアウト</h2><fieldset class="choice"><legend>用紙（横向き）</legend><div class="buttons" id="paper-buttons"></div></fieldset>
+<fieldset class="choice" id="density-field"><legend>記入欄の高さ</legend><div class="buttons two" id="density-buttons"><button class="pick" type="button" data-density="standard" aria-pressed="true">標準</button><button class="pick" type="button" data-density="large" aria-pressed="false">大きめ</button></div></fieldset>
+<fieldset class="choice"><legend>配色</legend><div class="buttons two" id="tone-buttons"><button type="button" class="pick" data-tone="color" aria-pressed="true">淡色カラー</button><button type="button" class="pick" data-tone="mono" aria-pressed="false">白黒</button></div></fieldset>
+<label class="check" id="mirror-label"><input id="mirror" type="checkbox" checked>右端にも氏名を表示</label><label class="check"><input id="memo" type="checkbox">備考欄を追加</label><label class="check" id="average-label"><input id="average" type="checkbox">最終ページに学級集計欄</label>
+<button type="button" class="secondary" id="reset-layout">印刷設定を初期化</button></section>
+</aside>
+<section class="preview" aria-label="印刷プレビュー"><header class="preview-head"><div><h2>印刷プレビュー</h2><p id="summary" class="muted" role="status" aria-live="polite"></p></div><div class="print-actions"><button type="button" class="secondary" id="zoom-button" aria-pressed="true">画面に合わせる</button><button type="button" class="print" id="print-button">印刷・PDF保存</button></div><small>印刷画面で指定の用紙・横向き・倍率100％を確認してください。PDFは「PDFに保存」を選択。ヘッダー・フッターはオフ推奨。</small></header>
+<div class="preview-scroll" id="preview-scroll"><div id="pages" class="pages"></div><p id="empty-preview" class="empty-preview" hidden></p></div></section>
+</main><footer class="footer"><p>学校内の測定・手書き記録用。公的な調査票そのものではありません。</p><a href="https://www.mext.go.jp/sports/b_menu/sports/mcatetop03/list/detail/1408001.htm" target="_blank" rel="noopener noreferrer">スポーツ庁 新体力テスト実施要項（6〜11歳）</a> · <a href="https://manabitane.jp/">まなびたね</a><p>© 2026 まなびたね</p></footer>
 <script>
-// スコア列15列・sep-r（右太線）を入れる列インデックス
-const N_SCORE = 15;
-const SEP = new Set([3, 5, 6, 8, 9, 10, 12, 14]);
-
-let names = [
-  "青山　蓮","伊藤　さくら","上田　拓海","江口　ひなた","大橋　颯太",
-  "加藤　美月","木村　陽斗","小林　えみ","近藤　大翔","佐々木　葵",
-  "鈴木　悠人","田中　詩音","辻　勇気","中村　ほのか","西田　凌"
-];
-
-function buildTable(){
-  const tbody = document.getElementById('tbody');
-  const tfoot = document.getElementById('tfoot');
-  tbody.innerHTML = '';
-  tfoot.innerHTML = '';
-
-  names.forEach((name, i) => {
-    const tr = document.createElement('tr');
-
-    // No.
-    const no = document.createElement('td');
-    no.className = 'td-no w-no';
-    no.textContent = i + 1;
-    tr.appendChild(no);
-
-    // 名前（左）
-    tr.appendChild(mkNameTd(name));
-
-    // スコアセル（15列・空白・鉛筆記入用）
-    for(let c = 0; c < N_SCORE; c++){
-      const td = document.createElement('td');
-      td.className = 'w-s';
-      if(SEP.has(c)) td.classList.add('sep-r');
-      tr.appendChild(td);
-    }
-
-    // 名前（右）
-    tr.appendChild(mkNameTd(name));
-
-    tbody.appendChild(tr);
-  });
-
-  // クラス平均フッター
-  const fr = document.createElement('tr');
-  const fhd = document.createElement('td');
-  fhd.colSpan = 2;
-  fhd.style.cssText = 'text-align:right;padding-right:8px;font-weight:700;';
-  fhd.textContent = 'クラス平均';
-  fr.appendChild(fhd);
-  for(let c = 0; c < N_SCORE; c++){
-    const fd = document.createElement('td');
-    if(SEP.has(c)) fd.classList.add('sep-r');
-    fr.appendChild(fd);
-  }
-  fr.appendChild(document.createElement('td')); // 名前右の空セル
-  tfoot.appendChild(fr);
+"use strict";
+// BEGIN RECORD MODEL
+const items=[{"id":"grip","name":"握力","unit":"kg","cols":["右1","右2","左1","左2"],"note":"左右交互に2回ずつ"},{"id":"situp","name":"上体起こし","unit":"回","cols":["記録"],"note":"30秒間・1回"},{"id":"reach","name":"長座体前屈","unit":"cm","cols":["1回目","2回目"],"note":"2回"},{"id":"side","name":"反復横とび","unit":"点","cols":["1回目","2回目"],"note":"20秒間・2回"},{"id":"shuttle","name":"20mシャトルラン","unit":"回","cols":["記録"],"note":"折り返し回数"},{"id":"run","name":"50m走","unit":"秒","cols":["記録"],"note":"1回"},{"id":"jump","name":"立ち幅とび","unit":"cm","cols":["1回目","2回目"],"note":"2回"},{"id":"throw","name":"ソフトボール投げ","unit":"m","cols":["1回目","2回目"],"note":"2回"}];
+const papers={"a4":{"label":"A4","w":297,"h":210,"standard":22,"large":16},"b4":{"label":"B4（JIS）","w":364,"h":257,"standard":30,"large":22},"a3":{"label":"A3","w":420,"h":297,"standard":36,"large":26}};
+function splitRow(line){
+ const sep=line.includes("\t")?"\t":line.includes(",")?",":null;
+ if(!sep)return [line.trim()];
+ const out=[];let val="",quoted=false;
+ for(let i=0;i<line.length;i++){
+  const c=line[i];
+  if(c==='"'&&(quoted||val.trim()==="")){
+   if(quoted&&line[i+1]==='"'){val+='"';i++;}else quoted=!quoted;
+  }else if(c===sep&&!quoted){out.push(val.trim());val="";}else val+=c;
+ }
+ out.push(val.trim());return out;
 }
-
-function mkNameTd(name){
-  const td = document.createElement('td');
-  td.className = 'td-name w-name';
-  const span = document.createElement('span');
-  span.className = 'name-fit';
-  span.textContent = name || '';
-  td.appendChild(span);
-  return td;
+function parseRoster(raw){
+ const rows=String(raw).replace(/^\uFEFF/,"").split(/\r\n|\r|\n/).filter(l=>l.trim()).map(splitRow);
+ const normal=s=>String(s||"").normalize("NFKC").replace(/\s/g,"").toLowerCase();
+ const isName=s=>/^(氏名|児童氏名|児童名|生徒氏名|生徒名|名前|なまえ|姓名|name)(\(漢字\))?$/.test(normal(s));
+ const isNo=s=>/^(no\.?|番号|出席番号|出席no\.?|number)$/.test(normal(s));
+ const numeric=s=>/^[0-9]{1,4}$/.test(normal(s))&&Number(normal(s))>0;
+ let ni=-1,xi=-1,skipped=0;
+ if(rows.length){ni=rows[0].findIndex(isName);xi=rows[0].findIndex(isNo);if(ni>=0)rows.shift();}
+ const entries=[];
+ for(const r of rows){
+  const nameIndex=ni>=0?ni:(r.length>1&&numeric(r[0])?1:0);
+  const name=String(r[nameIndex]||"").trim();
+  if(!name){skipped++;continue;}
+  const numberIndex=xi>=0?xi:(nameIndex===1&&numeric(r[0])?0:-1);
+  const number=numberIndex>=0&&numeric(r[numberIndex])?String(Number(normal(r[numberIndex]))):String(entries.length+1);
+  entries.push({number,name});
+ }
+ const dup=key=>{const seen=new Set();let count=0;for(const e of entries){const value=normal(e[key]);if(seen.has(value))count++;seen.add(value);}return count;};
+ return {entries,duplicateNames:dup("name"),duplicateNumbers:dup("number"),skipped};
 }
-
-// セル幅に収まるようにscaleXで縮小（最小60%まで）
-function fitAllNames(){
-  document.querySelectorAll('.td-name').forEach(td => {
-    const span = td.querySelector('.name-fit');
-    if(!span) return;
-    span.style.transform = 'scaleX(1)';
-    span.style.fontSize  = '';
-    const cellW = td.clientWidth - 10; // padding分引く
-    const textW = span.scrollWidth;
-    if(textW > cellW && cellW > 0){
-      const ratio = Math.max(0.6, cellW / textW);
-      span.style.transform = `scaleX(${ratio.toFixed(3)})`;
-    }
-  });
+function paginate(entries,size){
+ if(!Number.isInteger(size)||size<1)throw Error("invalid page size");
+ const pages=[];for(let i=0;i<entries.length;i+=size)pages.push(entries.slice(i,i+size));return pages;
 }
-
-function updateTitle(){
-  const g = document.getElementById('grade-sel').value;
-  const c = document.getElementById('class-sel').value;
-  document.getElementById('ttl-main').textContent = `新体力テスト 記録用紙　${g} ${c}`;
+function makePlan(entries,mode,selected,paper,density){
+ const long=entries.some(e=>Array.from(e.name).length>18);
+ const capacity=mode==="individual"?4:paper[long?"large":density];
+ const groups=mode==="station"?items.filter(i=>selected.includes(i.id)).map(i=>[i]):[items];
+ return groups.flatMap(group=>paginate(entries,capacity).map((part,index,all)=>({entries:part,items:group,index:index+1,total:all.length,capacity,density:long?"large":density,mode})));
 }
-
-function applyRoster(){
-  const raw = document.getElementById('roster-area').value;
-  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-  if(!lines.length){ alert('名簿が空です。氏名を1行1人で入力してください。'); return; }
-  names = lines;
-  buildTable();
-  requestAnimationFrame(() => fitAllNames());
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}
+// END RECORD MODEL
+const $=id=>document.getElementById(id);
+const state={mode:"class",grade:"1",paper:"b4",density:"standard",tone:"color",selected:["grip"],fit:true};
+const maxStudents=300;
+const esc=escapeHtml;
+let plan=[], renderTimer, fileMessage="";
+const button=(label,attribute,value,active=false)=>'<button type="button" class="pick" data-'+attribute+'="'+esc(value)+'" aria-pressed="'+active+'">'+esc(label)+'</button>';
+$("grade-buttons").innerHTML=Array.from({length:6},(_,i)=>button((i+1)+"年","grade",i+1,i===0)).join("");
+$("class-buttons").innerHTML=Array.from({length:6},(_,i)=>button((i+1)+"組","class",i+1,i===0)).join("");
+$("paper-buttons").innerHTML=Object.entries(papers).map(([key,p])=>button(p.label,"paper",key,key==="b4")).join("");
+$("station-buttons").innerHTML=items.map(i=>button(i.name,"station",i.id,i.id==="grip")).join("");
+function pressed(root,attr,value){$(root).querySelectorAll("button[data-"+attr+"]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===String(value))));}
+function bindChoice(root,attr,handler){$(root).addEventListener("click",e=>{const b=e.target.closest("button[data-"+attr+"]");if(!b)return;handler(b.dataset[attr]);render();});}
+["mode","grade","paper","density","tone"].forEach(key=>bindChoice(key+"-buttons",key,value=>{state[key]=value;pressed(key+"-buttons",key,value);}));
+bindChoice("class-buttons","class",value=>{$("class-custom").value=value+"組";pressed("class-buttons","class",value);});
+bindChoice("station-buttons","station",id=>{state.selected=state.selected.includes(id)?state.selected.filter(x=>x!==id):[...state.selected,id];syncStations();});
+function syncStations(){$("station-buttons").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(state.selected.includes(b.dataset.station))));}
+$("station-all").addEventListener("click",()=>{state.selected=items.map(i=>i.id);syncStations();render();});
+$("station-none").addEventListener("click",()=>{state.selected=[];syncStations();render();});
+$("class-custom").addEventListener("input",()=>{const m=$("class-custom").value.trim().match(/^([1-6])組$/);pressed("class-buttons","class",m?m[1]:"");});
+function queueRender(){clearTimeout(renderTimer);renderTimer=setTimeout(render,90);}
+["school","test-date","class-custom","blank-count"].forEach(id=>$(id).addEventListener("input",queueRender));
+["mirror","memo","average"].forEach(id=>$(id).addEventListener("change",render));
+$("roster").addEventListener("input",()=>{fileMessage="";queueRender();});
+$("demo").addEventListener("click",()=>{if($("roster").value.trim()&&!confirm("現在の名簿をサンプルに置き換えますか？"))return;$("roster").value=Array.from({length:32},(_,i)=>"サンプル児童 "+(i+1)).join("\n");fileMessage="";render();});
+$("clear").addEventListener("click",()=>{$("roster").value="";$("file").value="";fileMessage="";render();$("roster").focus();});
+$("file-button").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async()=>{
+ const f=$("file").files[0];if(!f)return;
+ try{
+  if(f.size>1024*1024)throw Error("1MB以下のCSV・TSV・TXTを選択してください。");
+  if(!/\.(csv|tsv|txt)$/i.test(f.name))throw Error("CSV・TSV・TXT形式を選択してください。");
+  const bytes=await f.arrayBuffer();let raw=new TextDecoder("utf-8").decode(bytes);
+  if(raw.includes("\uFFFD"))raw=new TextDecoder("shift_jis").decode(bytes);
+  if(raw.includes("\uFFFD"))throw Error("文字コードを読み取れません。UTF-8のCSVをお試しください。");
+  if($("roster").value.trim()&&!confirm("現在の名簿をファイルの内容に置き換えますか？"))return;
+  $("roster").value=raw;fileMessage="ファイルを読み込みました。";render();
+ }catch(e){fileMessage=e.message;render();}
+ finally{$("file").value="";}
+});
+$("reset-layout").addEventListener("click",()=>{
+ Object.assign(state,{paper:"b4",density:"standard",tone:"color"});
+ ["paper","density","tone"].forEach(k=>pressed(k+"-buttons",k,state[k]));
+ $("mirror").checked=true;$("memo").checked=false;$("average").checked=false;render();
+});
+function nameCell(entry){return '<td class="name'+(Array.from(entry.name).length>16?" long":"")+'">'+esc(entry.name)+'</td>';}
+function classTable(page){
+ const mirror=$("mirror").checked,memo=$("memo").checked,avg=$("average").checked&&page.index===page.total;
+ const n=page.items.reduce((sum,i)=>sum+i.cols.length,0);
+ let cols='<col style="width:8mm"><col style="width:30mm">'+Array(n).fill("<col>").join("")+(memo?'<col style="width:25mm">':"")+(mirror?'<col style="width:30mm">':"");
+ let head='<tr><th rowspan="2" scope="col">No.</th><th rowspan="2" scope="col">氏名</th>';
+ let sub='<tr class="subhead">';
+ for(const item of page.items){
+  head+='<th class="sep" colspan="'+item.cols.length+'" scope="colgroup">'+esc(item.name)+'<br>（'+esc(item.unit)+'）</th>';
+  sub+=item.cols.map((c,i)=>'<th scope="col"'+(i===item.cols.length-1?' class="sep"':"")+'>'+esc(c)+'</th>').join("");
+ }
+ head+=(memo?'<th rowspan="2" scope="col">備考</th>':"")+(mirror?'<th rowspan="2" scope="col">氏名</th>':"")+"</tr>";
+ sub+="</tr>";
+ const rows=page.entries.map(e=>'<tr><td class="num">'+esc(e.number)+'</td>'+nameCell(e)+page.items.map(item=>item.cols.map((_,i)=>'<td'+(i===item.cols.length-1?' class="sep"':"")+'></td>').join("")).join("")+(memo?"<td></td>":"")+(mirror?nameCell(e):"")+"</tr>").join("");
+ const foot=avg?'<tfoot><tr><td colspan="2">学級集計（全員）</td>'+page.items.map(item=>item.cols.map((_,i)=>'<td'+(i===item.cols.length-1?' class="sep"':"")+'></td>').join("")).join("")+(memo?"<td></td>":"")+(mirror?"<td></td>":"")+'</tr></tfoot>':"";
+ return '<table class="rec" aria-label="学級の測定記録"><colgroup>'+cols+'</colgroup><thead>'+head+sub+'</thead><tbody>'+rows+'</tbody>'+foot+'</table>';
 }
-
-buildTable();
-requestAnimationFrame(() => fitAllNames());
-let roTimer;
-const ro = new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(fitAllNames, 60); });
-const tbl = document.querySelector('table.rec');
-if(tbl) ro.observe(tbl);
-</script>
-</body>
-  <footer style="border-top: 0.5px solid #e0e0e0; padding: 1.5rem 0 1rem; text-align: center;"> <p style="font-size: 15px; color: #888; margin: 0 0 4px;">「あったらいいのに」を、作ってる。</p> <p style="font-size: 12px; color: #aaa; margin: 0;">© 2026 まなびたね All rights reserved.</p> </footer> 
-</html>
+function cardTable(page){
+ return '<div class="cards">'+page.entries.map(e=>'<article class="student-card"><div class="card-name"><b>No. '+esc(e.number)+'</b><span>氏名：'+(e.name?esc(e.name):"＿＿＿＿＿＿＿＿")+'</span></div><table class="card-record" aria-label="個人の測定記録"><colgroup><col style="width:36%"><col><col><col><col></colgroup><tbody>'+items.map(i=>'<tr><th scope="row">'+esc(i.name)+'（'+esc(i.unit)+'）</th>'+i.cols.map(c=>'<td><span style="font-size:6pt;color:#52636b;display:block;text-align:left">'+esc(c)+'</span><span style="display:block;height:3mm"></span></td>').join("")+(i.cols.length<4?'<td class="no-slot" colspan="'+(4-i.cols.length)+'"></td>':"")+'</tr>').join("")+'</tbody></table>'+($("memo").checked?'<div class="card-memo">備考：</div>':"")+'</article>').join("")+'</div>';
+}
+function renderSheet(page,globalIndex,total){
+ const title=page.mode==="station"?page.items[0].name+" 記録用紙":page.mode==="individual"?"新体力テスト 個人記録カード":"新体力テスト 記録用紙";
+ const school=$("school").value.trim(),className=$("class-custom").value.trim()||"　組",date=$("test-date").value.trim()||"　年　　月　　日";
+ const info=(school?esc(school)+"　｜　":"")+esc(state.grade)+"年 "+esc(className)+"　｜　実施日："+esc(date);
+ const note=page.mode==="station"?esc(page.items[0].note):"握力：左右各2回（右左交互）／上体起こし・50m走：1回／長座体前屈・反復横とび・立ち幅とび・ソフトボール投げ：2回";
+ return '<section class="sheet '+(state.tone==="mono"?"mono":"")+'" style="--row-h:'+(page.density==="large"?"9mm":"6.5mm")+'"><div class="sheet-top"><div><h3 class="sheet-title">'+esc(title)+'</h3><div class="sheet-sub">'+info+'</div></div><div class="page-no">'+page.index+' / '+page.total+'<br>全 '+globalIndex+' / '+total+' 枚</div></div>'+(page.mode==="individual"?cardTable(page):classTable(page))+'<p class="sheet-note"><span>'+note+'</span><span class="rule">測定できなかった場合は、欠席・見学などを校内の記入ルールに沿って区別してください。</span></p></section>';
+}
+function render(){
+ clearTimeout(renderTimer);
+ const paper=papers[state.paper],raw=$("roster").value;
+ $("station-field").hidden=state.mode!=="station";
+ ["density-field","mirror-label","average-label"].forEach(id=>$(id).hidden=state.mode==="individual");
+ document.documentElement.style.setProperty("--paper-w",paper.w+"mm");
+ document.documentElement.style.setProperty("--paper-h",paper.h+"mm");
+ $("page-css").textContent="@page{size:"+paper.w+"mm "+paper.h+"mm;margin:8mm}";
+ const parsed=parseRoster(raw);let entries=parsed.entries,issues=[],error="";
+ if(raw.trim()&&!entries.length)error="氏名が読み取れません。1行1名で入力してください。";
+ if(!raw.trim()){
+  const num=Number($("blank-count").value);
+  if(!Number.isInteger(num)||num<1||num>maxStudents)error="空欄人数は1〜300人で入力してください。";
+  else entries=Array.from({length:num},(_,i)=>({number:String(i+1),name:""}));
+ }
+ if(entries.length>maxStudents)error="名簿が300人を超えています。学級単位などに分けてください。";
+ if(entries.some(e=>Array.from(e.name).length>60))error="60文字を超える氏名欄があります。貼り付け内容をご確認ください。";
+ if(parsed.duplicateNames)issues.push("同じ氏名が "+parsed.duplicateNames+" 件あります（そのまま反映）。");
+ if(parsed.duplicateNumbers)issues.push("同じ番号が "+parsed.duplicateNumbers+" 件あります（そのまま反映）。");
+ if(parsed.skipped)issues.push("氏名が空の "+parsed.skipped+" 行を除外しました。");
+ if(entries.some(e=>Array.from(e.name).length>18)&&state.mode!=="individual")issues.push("長い氏名に合わせて、記入欄を大きめにしました。");
+ if(fileMessage)issues.push(fileMessage);
+ if(state.mode==="station"&&!state.selected.length)error="種目を1つ以上選んでください。";
+ const status=$("roster-status");status.textContent=(raw.trim()?entries.length+"人の名簿":"氏名空欄 "+entries.length+"人分")+(issues.length?"\n"+issues.join("\n"):"")+(error?"\n"+error:"");
+ status.className="status"+(error?" error":issues.length?" warning":"");
+ plan=error?[]:makePlan(entries,state.mode,state.selected,paper,state.density);
+ $("summary").textContent=error?"設定を確認してください":entries.length+"人 ｜ "+paper.label+"横 ｜ "+plan.length+"枚";
+ $("pages").innerHTML=plan.map((p,i)=>renderSheet(p,i+1,plan.length)).join("");
+ $("print-button").disabled=!plan.length;$("empty-preview").hidden=!!plan.length;$("empty-preview").textContent=error||"記録用紙を作成してください。";
+ applyZoom();
+}
+function applyZoom(){
+ const p=papers[state.paper],area=$("preview-scroll");const available=area.clientWidth-30;
+ const scale=state.fit?Math.max(.30,Math.min(1,available/(p.w*96/25.4))):1;
+ $("pages").style.setProperty("--zoom",String(scale));
+}
+$("zoom-button").addEventListener("click",()=>{state.fit=!state.fit;$("zoom-button").setAttribute("aria-pressed",String(state.fit));$("zoom-button").textContent=state.fit?"画面に合わせる":"原寸表示";applyZoom();});
+window.addEventListener("resize",applyZoom);
+if("ResizeObserver" in window)new ResizeObserver(applyZoom).observe($("preview-scroll"));
+$("print-button").addEventListener("click",()=>{render();if(plan.length)window.print();});
+window.addEventListener("beforeprint",render);
+render();
+</script></body></html>
