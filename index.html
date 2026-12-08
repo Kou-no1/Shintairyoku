@@ -33,11 +33,11 @@
 .artifact-preview{display:block;min-width:0;width:100%;padding:6px;background:#dbe6e9;border:1px solid #8ca3ad;border-radius:6px}
 .mini-sheet{display:block;background:white;padding:4px;box-shadow:0 1px 3px #14374a29;color:#173747;overflow:hidden;aspect-ratio:1.45;min-width:0}
 .mini-title{display:block;font-size:7px;line-height:1.15;white-space:nowrap;font-weight:700;border-bottom:2px solid #365c69;padding-bottom:2px;margin-bottom:3px;overflow:hidden}
-.mini-grid{border-collapse:collapse;width:100%;table-layout:fixed;font-size:4px;text-align:center;line-height:1}
-.mini-grid th,.mini-grid td{border:.5px solid #758c94;height:5px;padding:0;white-space:nowrap;overflow:hidden}
-.mini-grid th{background:#dce9eb}.mini-grid .sample-name{width:26%;background:#f1f6f7}
+.mini-grid{display:grid;grid-template-columns:1.6fr repeat(var(--mini-score-columns),minmax(0,1fr));width:100%;font-size:4px;text-align:center;line-height:1;border-top:.5px solid #758c94;border-left:.5px solid #758c94}
+.mini-cell{display:block;min-width:0;border-bottom:.5px solid #758c94;border-right:.5px solid #758c94;height:5px;white-space:nowrap;overflow:hidden}
+.mini-cell.mini-head{background:#dce9eb}.mini-cell.sample-name{background:#f1f6f7}
 .mini-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
-.mini-cards .mini-grid{font-size:4px}.mini-cards .mini-grid td{height:4px}
+.mini-cards .mini-grid{font-size:4px}.mini-cards .mini-cell{height:4px}
 .mini-cards .mini-card{border:1px solid #758c94;min-width:0;padding:1px}.mini-card .mini-title{font-size:5px;margin:0;padding:0;border:0}
 .entry #station-field{margin-top:12px;border-top:1px solid #c6d7de;padding-top:12px}
 .entry #station-field legend{padding-top:12px}.entry .station-picks{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
@@ -149,7 +149,7 @@ const esc=escapeHtml;
 let plan=[], renderTimer, fileMessage="", undoRoster=null, fileLoading=false;
 
 function miniature(mode){
- const grid=(headers,rows)=>'<table class="mini-grid"><thead><tr>'+headers.map((x,i)=>'<th'+(i===0?' class="sample-name"':'')+'>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+Array.from({length:rows},(_,r)=>'<tr>'+headers.map((_,i)=>'<td'+(i===0?' class="sample-name"':'')+'>'+(i===0?String(r+1):'')+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+ const grid=(headers,rows)=>'<span class="mini-grid" style="--mini-score-columns:'+(headers.length-1)+'">'+headers.map((x,i)=>'<span class="mini-cell mini-head'+(i===0?' sample-name':'')+'">'+esc(x)+'</span>').join("")+Array.from({length:rows},(_,r)=>headers.map((_,i)=>'<span class="mini-cell'+(i===0?' sample-name':'')+'">'+(i===0?String(r+1):'')+'</span>').join("")).join("")+'</span>';
  if(mode==="individual")return '<span class="mini-sheet"><span class="mini-title">個人記録カード</span><span class="mini-cards">'+Array.from({length:4},(_,i)=>'<span class="mini-card"><span class="mini-title">No. '+(i+1)+'</span>'+grid(["種目","1","2"],4)+'</span>').join("")+'</span></span>';
  const headers=mode==="station"?["氏名","1回","2回","備考"]:["氏名","握力","上体","前屈","横とび","走","跳","投"];
  return '<span class="mini-sheet"><span class="mini-title">'+(mode==="station"?"立ち幅とび 記録用紙":"新体力テスト 一覧")+'</span>'+grid(headers,6)+'</span>';
