@@ -10,7 +10,7 @@ function runChecks(html){
  elements["class-custom"].value="1組";elements["blank-count"].value="30";elements.mirror.checked=true;
  const document={getElementById(id){if(!elements[id])throw Error("Missing element: "+id);return elements[id];},documentElement:{style:{setProperty(){}}}};
  let prints=0;const window={addEventListener(){},print(){prints++;}};
- const api=new Function("document","window","clearTimeout","setTimeout",script+"\nreturn {items,papers,state,parseRoster,paginate,makePlan,escapeHtml,render,getPlan:()=>plan};")(document,window,()=>{},fn=>{fn();return 1;});
+ let confirmResult=true;const api=new Function("document","window","clearTimeout","setTimeout","confirm",script+"\nreturn {items,papers,state,parseRoster,paginate,makePlan,escapeHtml,render,getPlan:()=>plan};")(document,window,()=>{},fn=>{fn();return 1;},()=>confirmResult);
  const cases=[];
  function check(name,condition){if(!condition)throw Error("FAIL "+name);cases.push(name);}
  const {items,papers,parseRoster,makePlan}=api;
@@ -45,6 +45,17 @@ function runChecks(html){
  elements.roster.value=Array.from({length:301},(_,i)=>"児童"+i).join("\n");api.render();check("overflow blocks print",elements["print-button"].disabled);
  elements.roster.value="";elements["blank-count"].value="0";api.render();check("invalid blank count blocks print",elements["print-button"].disabled);
  elements["blank-count"].value="1";api.render();elements["print-button"].events.click();check("print invokes browser only with valid plan",prints===1);
+ check("3 artifact previews",["class","station","individual"].every(mode=>elements["sample-"+mode].innerHTML.includes("mini-sheet")));
+ check("distinct preview examples",elements["sample-class"].innerHTML!==elements["sample-station"].innerHTML&&elements["sample-individual"].innerHTML.includes("mini-cards"));
+ api.state.mode="class";api.state.paper="b4";elements.roster.value="児童A\n児童B";api.render();
+ check("print label includes output scope",elements["print-button"].textContent.includes("2人分")&&elements["print-button"].textContent.includes("B4"));
+ confirmResult=false;elements.clear.events.click();check("cancel clear preserves roster",elements.roster.value==="児童A\n児童B");
+ confirmResult=true;elements.clear.events.click();check("confirmed clear removes roster",elements.roster.value===""&&!elements["undo-clear"].hidden);
+ elements["undo-clear"].events.click();check("undo restores roster",elements.roster.value==="児童A\n児童B"&&elements["undo-clear"].hidden);
+ elements.clear.events.click();elements.roster.value="児童C";elements.roster.events.input();check("new input discards old undo",elements["undo-clear"].hidden&&elements.roster.value==="児童C");
+ api.state.mode="station";api.state.selected=[];api.render();check("disabled print explains remedy",elements["print-button"].disabled&&elements["print-reason"].textContent.includes("種目を1つ以上"));
+ api.state.selected=["run"];api.render();check("valid print clears explanation",!elements["print-button"].disabled&&elements["print-reason"].textContent==="");
+ check("entry cards use visible action wording",["学級全員の記録用紙を作る","測定場所ごとの記録用紙を作る","児童一人ひとりの記録カードを作る"].every(x=>html.includes(x)));
  return cases;
 }
 const cases=runChecks(fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8"));
