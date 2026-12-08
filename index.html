@@ -17,30 +17,78 @@
  .sheet{width:auto!important;min-height:0!important;padding:0!important;margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .sheet:last-child{break-after:auto;page-break-after:auto}.sheet-top,.rec tr,.student-card{break-inside:avoid;page-break-inside:avoid}.rec thead{display:table-header-group}
 }
+
+/* v2.3 master: output-led action cards, distinct hierarchy and touch targets */
+.entry{max-width:1764px;margin:16px auto 0;width:calc(100% - 36px);padding:16px}
+.entry-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.entry-heading h2{margin:0 0 4px}.entry-heading p{margin:0}
+.entry .modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mode.action-card{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;min-height:108px;padding:12px;border:2px solid #687f89;border-radius:12px;position:relative;align-items:center;box-shadow:0 2px 0 #d1dee2;text-align:left}
+.mode.action-card[aria-pressed=true]{border-color:#086b72;background:#e2f2f1;box-shadow:inset 0 0 0 1px #086b72}
+.mode.action-card:hover{background:#edf5f6;box-shadow:0 3px 0 #bacdd2}
+.mode.action-card:active,.pick:active,.secondary:active,.print:active{transform:translateY(1px)}
+.mode-copy{min-width:0}.mode-copy strong{font-size:1rem;line-height:1.35;overflow-wrap:anywhere}.mode-copy small{color:#3d5765;font-size:.82rem;line-height:1.4;margin:4px 0}
+.mode-indicator{display:block;font-size:.8rem;color:#075c62;font-weight:700;margin-top:5px}
+.when-active{display:none}.mode[aria-pressed=true] .when-active{display:inline}.mode[aria-pressed=true] .when-idle{display:none}
+.artifact-preview{display:block;min-width:0;width:100%;padding:6px;background:#dbe6e9;border:1px solid #8ca3ad;border-radius:6px}
+.mini-sheet{display:block;background:white;padding:4px;box-shadow:0 1px 3px #14374a29;color:#173747;overflow:hidden;aspect-ratio:1.45;min-width:0}
+.mini-title{display:block;font-size:7px;line-height:1.15;white-space:nowrap;font-weight:700;border-bottom:2px solid #365c69;padding-bottom:2px;margin-bottom:3px;overflow:hidden}
+.mini-grid{border-collapse:collapse;width:100%;table-layout:fixed;font-size:4px;text-align:center;line-height:1}
+.mini-grid th,.mini-grid td{border:.5px solid #758c94;height:5px;padding:0;white-space:nowrap;overflow:hidden}
+.mini-grid th{background:#dce9eb}.mini-grid .sample-name{width:26%;background:#f1f6f7}
+.mini-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+.mini-cards .mini-grid{font-size:4px}.mini-cards .mini-grid td{height:4px}
+.mini-cards .mini-card{border:1px solid #758c94;min-width:0;padding:1px}.mini-card .mini-title{font-size:5px;margin:0;padding:0;border:0}
+.entry #station-field{margin-top:12px;border-top:1px solid #c6d7de;padding-top:12px}
+.entry #station-field legend{padding-top:12px}.entry .station-picks{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+.buttons,.buttons.six,.buttons.two,.station-picks,.actions,.print-actions{gap:8px}
+.buttons.six{grid-template-columns:repeat(3,minmax(48px,1fr))}
+.pick,.secondary,.print{min-height:48px;min-width:48px}
+.pick,.secondary{border-color:#687f89}.pick[aria-pressed=true]{border-color:#086b72}
+.pick:not(.action-card)[aria-pressed=true]{box-shadow:inset 0 0 0 1px #086b72}
+.pick:not(.action-card)[aria-pressed=true]::after{content:" ✓";font-weight:800}
+.pick:not(.action-card){font-size:.9rem;line-height:1.25;overflow-wrap:anywhere}
+.field input:not([type=checkbox]){min-height:48px;border-color:#687f89}textarea{border-color:#687f89}
+.check{min-height:48px;cursor:pointer;gap:10px}.check input{width:20px;height:20px}
+.actions .secondary{min-width:0}.roster-tools{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #d4e1e5;padding-top:8px}.danger{color:#8b2020;border-color:#a26464;background:#fff}
+.danger:hover{background:#fdf1f1}.advanced{border-top:1px solid #d4e1e5;padding-top:8px}.advanced summary{min-height:48px;cursor:pointer;display:list-item;padding:12px 0}.advanced small{display:block;margin-top:4px}
+.jump-link{display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:8px 10px;white-space:nowrap;text-decoration:none;border:1px solid #687f89;border-radius:8px;font-weight:700;font-size:.86rem;color:#075c62;background:#fff}
+.jump-link:hover{background:#e2f2f1}.preview-link{display:none}
+.print{min-height:52px;white-space:normal;text-align:center;line-height:1.3}.print-actions{align-items:stretch}.print-actions .print{min-width:170px}
+#print-reason{width:100%;margin:0;min-height:0}#print-reason:empty{display:none}
+#preview-title:focus-visible,.preview-scroll:focus-visible{outline:3px solid #a65a00;outline-offset:3px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a65a00;outline-offset:3px}
+button:disabled{opacity:1;background:#e4e9eb;color:#475b65;border:1px solid #a5b2b8}
+#roster-panel,#preview-title{scroll-margin-top:16px}
+@media(max-width:1200px){.mode.action-card{grid-template-columns:80px minmax(0,1fr);gap:8px;padding:9px}}
+@media(max-width:900px){.entry{width:calc(100% - 20px);margin-top:10px;padding:12px}.entry .modes{grid-template-columns:1fr}.mode.action-card{grid-template-columns:90px minmax(0,1fr);min-height:84px;padding:8px 12px}.mini-sheet{aspect-ratio:1.65}.preview-link{display:inline-flex}.entry .station-picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.entry{width:calc(100% - 16px);margin-top:8px;padding:10px}.entry-heading{align-items:flex-start;flex-wrap:wrap;gap:4px}.entry-heading .jump-link{display:none}.mode.action-card{grid-template-columns:78px minmax(0,1fr);min-height:80px;gap:10px;padding:8px}.mode-copy strong{font-size:.94rem}.mode-copy small{font-size:.77rem}.mode-indicator{font-size:.75rem}.buttons.six{grid-template-columns:repeat(3,minmax(48px,1fr))}.preview-head .print-actions{width:100%;flex-direction:column-reverse}.preview-head .print-actions .print{width:100%}.fieldrow{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}button:active{transform:none!important}}
+@media print{.entry{display:none!important}}
 </style><style id="page-css">@page{size:364mm 257mm;margin:8mm}</style>
 </head><body>
-<header class="brandbar"><div><a href="https://manabitane.jp/">まなびたね ｜ 先生の道具箱</a><h1>新体力テスト 記録用紙メーカー</h1><p>名簿から、授業ですぐ使える記録用紙を。</p></div><span class="version">v2.0 · 小学校</span></header>
-<main class="workspace">
+<header class="brandbar"><div><a href="https://manabitane.jp/">まなびたね ｜ 先生の道具箱</a><h1>新体力テスト 記録用紙メーカー</h1><p>用紙を選ぶ → 名簿を入力 → 印刷・PDF保存</p></div><span class="version">v2.1 · 小学校</span></header>
+<section class="panel entry" aria-labelledby="entry-title"><div class="entry-heading"><div><h2 id="entry-title"><span class="step">1</span>どんな記録用紙を作りますか？</h2><p class="muted">用途を選ぶと、下の印刷プレビューが変わります。</p></div><a class="jump-link" href="#roster-panel">名簿入力へ ↓</a></div><div class="modes" id="mode-buttons">
+<button type="button" class="pick mode action-card" data-mode="class" aria-pressed="true"><span class="artifact-preview" id="sample-class" aria-hidden="true"></span><span class="mode-copy"><strong>学級全員の記録用紙を作る</strong><small>8種目を一覧に。担任・集計担当の先生向け。</small><span class="mode-indicator"><span class="when-idle">この形式を選ぶ →</span><span class="when-active">✓ 選択中</span></span></span></button>
+<button type="button" class="pick mode action-card" data-mode="station" aria-pressed="false"><span class="artifact-preview" id="sample-station" aria-hidden="true"></span><span class="mode-copy"><strong>測定場所ごとの記録用紙を作る</strong><small>種目ごとに分けて、測定担当へ配布。</small><span class="mode-indicator"><span class="when-idle">この形式を選ぶ →</span><span class="when-active">✓ 選択中</span></span></span></button>
+<button type="button" class="pick mode action-card" data-mode="individual" aria-pressed="false"><span class="artifact-preview" id="sample-individual" aria-hidden="true"></span><span class="mode-copy"><strong>児童一人ひとりの記録カードを作る</strong><small>一人分ずつ切り離し、手渡せるカード。</small><span class="mode-indicator"><span class="when-idle">この形式を選ぶ →</span><span class="when-active">✓ 選択中</span></span></span></button>
+</div><fieldset id="station-field" hidden><legend>印刷する種目（複数選択可）</legend><div class="station-picks" id="station-buttons"></div><div class="actions" style="margin-top:6px"><button type="button" class="secondary" id="station-all">全選択</button><button type="button" class="secondary" id="station-none">全解除</button></div></fieldset></section>
+<main class="workspace" id="workspace">
 <aside class="settings" aria-label="記録用紙の設定">
-<section class="panel stack"><h2><span class="step">1</span>用紙の種類</h2><div class="modes" id="mode-buttons">
-<button type="button" class="pick mode" data-mode="class" aria-pressed="true"><span class="symbol" aria-hidden="true">▦</span><span><strong>全種目一覧</strong><small>学級全員の8種目をまとめる</small></span></button>
-<button type="button" class="pick mode" data-mode="station" aria-pressed="false"><span class="symbol" aria-hidden="true">▤</span><span><strong>種目別の記録用紙</strong><small>測定場所ごとに配布する</small></span></button>
-<button type="button" class="pick mode" data-mode="individual" aria-pressed="false"><span class="symbol" aria-hidden="true">▣</span><span><strong>個人記録カード</strong><small>児童1人ずつの8種目・通常1枚4人</small></span></button></div>
-<fieldset id="station-field" hidden><legend>印刷する種目（複数選択可）</legend><div class="station-picks" id="station-buttons"></div><div class="actions" style="margin-top:6px"><button type="button" class="secondary" id="station-all">全選択</button><button type="button" class="secondary" id="station-none">全解除</button></div></fieldset></section>
 <section class="panel stack"><h2><span class="step">2</span>学級・実施日</h2><fieldset class="choice"><legend>学年</legend><div class="buttons six" id="grade-buttons"></div></fieldset><fieldset class="choice"><legend>組</legend><div class="buttons six" id="class-buttons"></div><label class="field"><small>7組以上・特別支援学級などは直接入力</small><input id="class-custom" type="text" value="1組" maxlength="24" autocomplete="off" aria-label="学級名"></label></fieldset>
 <label class="field">学校名（任意）<input id="school" placeholder="例：〇〇小学校" maxlength="60" autocomplete="off"></label><label class="field">実施日（任意）<input id="test-date" placeholder="例：令和8年5月20日" maxlength="45" autocomplete="off"></label></section>
-<section class="panel stack"><h2><span class="step">3</span>名簿</h2><label class="field">名簿を貼り付け<textarea id="roster" spellcheck="false" autocomplete="off" placeholder="1行に1人&#10;またはExcelの出席番号・氏名の2列を貼り付け"></textarea></label>
-<div class="actions"><button type="button" class="secondary" id="file-button">CSV・TXT</button><button type="button" class="secondary" id="demo">サンプル</button><button type="button" class="secondary" id="clear">消去</button></div><input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+<section class="panel stack" id="roster-panel"><h2><span class="step">3</span>児童名簿を取り込む</h2><label class="field">名簿を貼り付け<textarea id="roster" spellcheck="false" autocomplete="off" placeholder="1行に1人&#10;またはExcelの出席番号・氏名の2列を貼り付け"></textarea></label>
+<div class="actions"><button type="button" class="secondary" id="file-button">ファイルから読み込む</button><button type="button" class="secondary" id="demo">サンプルを試す</button></div><div class="roster-tools"><button type="button" class="secondary danger" id="clear">名簿を消去</button><button type="button" class="secondary" id="undo-clear" hidden>消去を取り消す</button></div><input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
 <label class="field">名簿なしの場合の空欄人数<input id="blank-count" type="number" min="1" max="300" step="1" value="30" inputmode="numeric"></label>
-<div id="roster-status" class="status" role="status" aria-live="polite"></div><p class="privacy muted">氏名はブラウザ内だけで処理します。アプリは名簿を端末に保存せず、外部送信もしません。共有端末では使用後に「消去」してください。</p></section>
+<div id="roster-status" class="status" role="status" aria-live="polite"></div><p class="privacy muted">氏名はブラウザ内だけで処理します。アプリは名簿を端末に保存せず、外部送信もしません。共有端末では使用後に「名簿を消去」し、ページを閉じてください。</p></section>
 <section class="panel stack"><h2><span class="step">4</span>印刷レイアウト</h2><fieldset class="choice"><legend>用紙（横向き）</legend><div class="buttons" id="paper-buttons"></div></fieldset>
 <fieldset class="choice" id="density-field"><legend>記入欄の高さ</legend><div class="buttons" id="density-buttons"><button class="pick" type="button" data-density="compact" aria-pressed="false">コンパクト</button><button class="pick" type="button" data-density="standard" aria-pressed="true">標準</button><button class="pick" type="button" data-density="large" aria-pressed="false">大きめ</button></div><small>コンパクトならB4横で40人まで1枚（通常の氏名・見出しの場合）。</small></fieldset>
 <fieldset class="choice"><legend>配色</legend><div class="buttons two" id="tone-buttons"><button type="button" class="pick" data-tone="color" aria-pressed="true">淡色カラー</button><button type="button" class="pick" data-tone="mono" aria-pressed="false">白黒</button></div></fieldset>
 <label class="check" id="mirror-label"><input id="mirror" type="checkbox" checked>右端にも氏名を表示</label><label class="check"><input id="memo" type="checkbox">備考欄を追加</label><label class="check" id="average-label"><input id="average" type="checkbox">最終ページに学級集計欄</label>
-<button type="button" class="secondary" id="reset-layout">印刷設定を初期化</button></section>
+<details class="advanced"><summary>設定の初期化</summary><button type="button" class="secondary" id="reset-layout">印刷設定だけ初期化する</button><small>名簿は消去しません。</small></details><a class="jump-link preview-link" href="#preview-title">印刷プレビューを確認する ↓</a></section>
 </aside>
-<section class="preview" aria-label="印刷プレビュー"><header class="preview-head"><div><h2>印刷プレビュー</h2><p id="summary" class="muted" role="status" aria-live="polite"></p></div><div class="print-actions"><button type="button" class="secondary" id="zoom-button" aria-pressed="true">画面に合わせる</button><button type="button" class="print" id="print-button">印刷・PDF保存</button></div><small>印刷画面で指定の用紙・横向き・倍率100％を確認してください。PDFは「PDFに保存」を選択。ヘッダー・フッターはオフ推奨。</small></header>
-<div class="preview-scroll" id="preview-scroll"><div id="pages" class="pages"></div><p id="empty-preview" class="empty-preview" hidden></p></div></section>
+<section class="preview" aria-label="印刷プレビュー"><header class="preview-head"><div><h2 id="preview-title" tabindex="-1">印刷プレビュー</h2><p id="summary" class="muted" role="status" aria-live="polite"></p></div><div class="print-actions"><button type="button" class="secondary" id="zoom-button" aria-pressed="true">原寸で表示する</button><button type="button" class="print" id="print-button" aria-describedby="print-reason">B4横・30人分を印刷／PDF保存</button></div><p id="print-reason" class="status" role="status" aria-live="polite"></p><small>印刷画面で指定の用紙・横向き・倍率100％を確認してください。PDFは「PDFに保存」を選択。ヘッダー・フッターはオフ推奨。</small></header>
+<div class="preview-scroll" id="preview-scroll" tabindex="0" aria-label="記録用紙のプレビュー。横にスクロールできます。"><div id="pages" class="pages"></div><p id="empty-preview" class="empty-preview" hidden></p></div></section>
 </main><footer class="footer"><p>学校内の測定・手書き記録用。公的な調査票そのものではありません。</p><a href="https://www.mext.go.jp/sports/b_menu/sports/mcatetop03/list/detail/1408001.htm" target="_blank" rel="noopener noreferrer">スポーツ庁 新体力テスト実施要項（6〜11歳）</a> · <a href="https://manabitane.jp/">まなびたね</a><p>© 2026 まなびたね</p></footer>
 <script>
 "use strict";
@@ -98,7 +146,16 @@ const $=id=>document.getElementById(id);
 const state={mode:"class",grade:"1",paper:"b4",density:"standard",tone:"color",selected:["grip"],fit:true};
 const maxStudents=300;
 const esc=escapeHtml;
-let plan=[], renderTimer, fileMessage="";
+let plan=[], renderTimer, fileMessage="", undoRoster=null, fileLoading=false;
+
+function miniature(mode){
+ const grid=(headers,rows)=>'<table class="mini-grid"><thead><tr>'+headers.map((x,i)=>'<th'+(i===0?' class="sample-name"':'')+'>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+Array.from({length:rows},(_,r)=>'<tr>'+headers.map((_,i)=>'<td'+(i===0?' class="sample-name"':'')+'>'+(i===0?String(r+1):'')+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+ if(mode==="individual")return '<span class="mini-sheet"><span class="mini-title">個人記録カード</span><span class="mini-cards">'+Array.from({length:4},(_,i)=>'<span class="mini-card"><span class="mini-title">No. '+(i+1)+'</span>'+grid(["種目","1","2"],4)+'</span>').join("")+'</span></span>';
+ const headers=mode==="station"?["氏名","1回","2回","備考"]:["氏名","握力","上体","前屈","横とび","走","跳","投"];
+ return '<span class="mini-sheet"><span class="mini-title">'+(mode==="station"?"立ち幅とび 記録用紙":"新体力テスト 一覧")+'</span>'+grid(headers,6)+'</span>';
+}
+["class","station","individual"].forEach(mode=>$("sample-"+mode).innerHTML=miniature(mode));
+function forgetUndo(){undoRoster=null;$("undo-clear").hidden=true;}
 const button=(label,attribute,value,active=false)=>'<button type="button" class="pick" data-'+attribute+'="'+esc(value)+'" aria-pressed="'+active+'">'+esc(label)+'</button>';
 $("grade-buttons").innerHTML=Array.from({length:6},(_,i)=>button((i+1)+"年","grade",i+1,i===0)).join("");
 $("class-buttons").innerHTML=Array.from({length:6},(_,i)=>button((i+1)+"組","class",i+1,i===0)).join("");
@@ -116,12 +173,14 @@ $("class-custom").addEventListener("input",()=>{const m=$("class-custom").value.
 function queueRender(){clearTimeout(renderTimer);renderTimer=setTimeout(render,90);}
 ["school","test-date","class-custom","blank-count"].forEach(id=>$(id).addEventListener("input",queueRender));
 ["mirror","memo","average"].forEach(id=>$(id).addEventListener("change",render));
-$("roster").addEventListener("input",()=>{fileMessage="";queueRender();});
-$("demo").addEventListener("click",()=>{if($("roster").value.trim()&&!confirm("現在の名簿をサンプルに置き換えますか？"))return;$("roster").value=Array.from({length:32},(_,i)=>"サンプル児童 "+(i+1)).join("\n");fileMessage="";render();});
-$("clear").addEventListener("click",()=>{$("roster").value="";$("file").value="";fileMessage="";render();$("roster").focus();});
+$("roster").addEventListener("input",()=>{forgetUndo();fileMessage="";queueRender();});
+$("demo").addEventListener("click",()=>{if(fileLoading)return;if($("roster").value.trim()&&!confirm("現在の名簿をサンプルに置き換えますか？"))return;forgetUndo();$("roster").value=Array.from({length:32},(_,i)=>"サンプル児童 "+(i+1)).join("\n");fileMessage="";render();});
+$("clear").addEventListener("click",()=>{if(fileLoading||!$("roster").value)return;if(!confirm("現在の名簿を消去しますか？ このページを閉じるまでは取り消せます。"))return;undoRoster=$("roster").value;$("undo-clear").hidden=false;$("roster").value="";$("file").value="";fileMessage="名簿を消去しました。";render();$("roster").focus();});
+$("undo-clear").addEventListener("click",()=>{if(fileLoading||undoRoster===null)return;$("roster").value=undoRoster;forgetUndo();fileMessage="消去を取り消しました。";render();$("roster").focus();});
 $("file-button").addEventListener("click",()=>$("file").click());
 $("file").addEventListener("change",async()=>{
- const f=$("file").files[0];if(!f)return;
+ const f=$("file").files[0];if(!f||fileLoading)return;
+ fileLoading=true;$("file-button").disabled=true;$("file-button").textContent="読み込み中…";$("roster").readOnly=true;$("demo").disabled=true;$("clear").disabled=true;$("undo-clear").disabled=true;render();
  try{
   if(f.size>1024*1024)throw Error("1MB以下のCSV・TSV・TXTを選択してください。");
   if(!/\.(csv|tsv|txt)$/i.test(f.name))throw Error("CSV・TSV・TXT形式を選択してください。");
@@ -129,9 +188,9 @@ $("file").addEventListener("change",async()=>{
   if(raw.includes("\uFFFD"))raw=new TextDecoder("shift_jis").decode(bytes);
   if(raw.includes("\uFFFD"))throw Error("文字コードを読み取れません。UTF-8のCSVをお試しください。");
   if($("roster").value.trim()&&!confirm("現在の名簿をファイルの内容に置き換えますか？"))return;
-  $("roster").value=raw;fileMessage="ファイルを読み込みました。";render();
+  forgetUndo();$("roster").value=raw;fileMessage="ファイルを読み込みました。";
  }catch(e){fileMessage=e.message;render();}
- finally{$("file").value="";}
+ finally{fileLoading=false;$("file").value="";$("file-button").disabled=false;$("file-button").textContent="ファイルから読み込む";$("roster").readOnly=false;$("demo").disabled=false;$("undo-clear").disabled=false;render();}
 });
 $("reset-layout").addEventListener("click",()=>{
  Object.assign(state,{paper:"b4",density:"standard",tone:"color"});
@@ -189,13 +248,18 @@ function render(){
  if(entries.some(e=>Array.from(e.name).length>35)&&state.mode==="individual")issues.push("長い氏名に合わせて、1枚2人のカードにしました。");
  if(fileMessage)issues.push(fileMessage);
  if(state.mode==="station"&&!state.selected.length)error="種目を1つ以上選んでください。";
+ if(fileLoading)error="名簿ファイルの読み込み中です。";
  const status=$("roster-status");status.textContent=(raw.trim()?entries.length+"人の名簿":"氏名空欄 "+entries.length+"人分")+(issues.length?"\n"+issues.join("\n"):"")+(error?"\n"+error:"");
  status.className="status"+(error?" error":issues.length?" warning":"");
  const headerLong=Array.from($("school").value+$("class-custom").value+$("test-date").value).length>55;
  plan=error?[]:makePlan(entries,state.mode,state.selected,paper,state.density,headerLong);
  $("summary").textContent=error?"設定を確認してください":entries.length+"人 ｜ "+paper.label+"横 ｜ "+plan.length+"枚";
  $("pages").innerHTML=plan.map((p,i)=>renderSheet(p,i+1,plan.length)).join("");
- $("print-button").disabled=!plan.length;$("empty-preview").hidden=!!plan.length;$("empty-preview").textContent=error||"記録用紙を作成してください。";
+ $("print-button").disabled=!plan.length;$("print-button").textContent=plan.length?paper.label+"横・"+entries.length+"人分を印刷／PDF保存":"設定を確認して印刷";
+ $("print-reason").textContent=error;
+ $("print-reason").className="status"+(error?" error":"");
+ $("clear").disabled=fileLoading||!raw;
+ $("empty-preview").hidden=!!plan.length;$("empty-preview").textContent=error||"記録用紙を作成してください。";
  applyZoom();
 }
 function applyZoom(){
@@ -203,7 +267,7 @@ function applyZoom(){
  const scale=state.fit?Math.max(.30,Math.min(1,available/(p.w*96/25.4))):1;
  $("pages").style.setProperty("--zoom",String(scale));
 }
-$("zoom-button").addEventListener("click",()=>{state.fit=!state.fit;$("zoom-button").setAttribute("aria-pressed",String(state.fit));$("zoom-button").textContent=state.fit?"画面に合わせる":"原寸表示";applyZoom();});
+$("zoom-button").addEventListener("click",()=>{state.fit=!state.fit;$("zoom-button").setAttribute("aria-pressed",String(state.fit));$("zoom-button").textContent=state.fit?"原寸で表示する":"画面に合わせる";applyZoom();});
 window.addEventListener("resize",applyZoom);
 if("ResizeObserver" in window)new ResizeObserver(applyZoom).observe($("preview-scroll"));
 $("print-button").addEventListener("click",()=>{render();if(plan.length)window.print();});
