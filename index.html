@@ -65,14 +65,33 @@ button:disabled{opacity:1;background:#e4e9eb;color:#475b65;border:1px solid #a5b
 @media(max-width:580px){.entry{width:calc(100% - 16px);margin-top:8px;padding:10px}.entry-heading{align-items:flex-start;flex-wrap:wrap;gap:4px}.entry-heading .jump-link{display:none}.mode.action-card{grid-template-columns:78px minmax(0,1fr);min-height:80px;gap:10px;padding:8px}.mode-copy strong{font-size:.94rem}.mode-copy small{font-size:.77rem}.mode-indicator{font-size:.75rem}.buttons.six{grid-template-columns:repeat(3,minmax(48px,1fr))}.preview-head .print-actions{width:100%;flex-direction:column-reverse}.preview-head .print-actions .print{width:100%}.fieldrow{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}button:active{transform:none!important}}
 @media print{.entry{display:none!important}}
+
+/* QA hardening: avoid min-content overflow and clipped miniature previews */
+.settings,.settings>.panel,.preview-head>div,.field,.advanced,.entry-heading>div{min-width:0}
+.mini-sheet{aspect-ratio:auto;min-height:44px}
+.mini-grid .mini-cell{height:4px}
+.mini-cards .mini-cell{height:3px}
+.mini-cards .mini-title{line-height:1.2}
+.mobile-roster-link{display:none}
+@media screen and (max-width:580px){
+ .mobile-roster-link{display:flex;margin-top:10px;white-space:normal}
+ .entry .modes{gap:8px}
+ .mode.action-card{min-height:80px}
+ .entry .station-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace,.settings{grid-template-columns:minmax(0,1fr)}
+ .preview-head,.panel{padding:12px}
+ .print-actions .secondary,.print-actions .print{width:100%;min-width:0}
+ .brandbar h1,.brandbar p,.mode-copy small{overflow-wrap:anywhere}
+}
+@media print{.mobile-roster-link{display:none!important}}
 </style><style id="page-css">@page{size:364mm 257mm;margin:8mm}</style>
 </head><body>
-<header class="brandbar"><div><a href="https://manabitane.jp/">まなびたね ｜ 先生の道具箱</a><h1>新体力テスト 記録用紙メーカー</h1><p>用紙を選ぶ → 名簿を入力 → 印刷・PDF保存</p></div><span class="version">v2.1 · 小学校</span></header>
+<header class="brandbar"><div><a href="https://manabitane.jp/">まなびたね ｜ 先生の道具箱</a><h1>新体力テスト 記録用紙メーカー</h1><p>用紙を選ぶ → 名簿を入力 → 印刷・PDF保存</p></div><span class="version">v2.2 · 小学校</span></header>
 <section class="panel entry" aria-labelledby="entry-title"><div class="entry-heading"><div><h2 id="entry-title"><span class="step">1</span>どんな記録用紙を作りますか？</h2><p class="muted">用途を選ぶと、下の印刷プレビューが変わります。</p></div><a class="jump-link" href="#roster-panel">名簿入力へ ↓</a></div><div class="modes" id="mode-buttons">
 <button type="button" class="pick mode action-card" data-mode="class" aria-pressed="true"><span class="artifact-preview" id="sample-class" aria-hidden="true"></span><span class="mode-copy"><strong>学級全員の記録用紙を作る</strong><small>8種目を一覧に。担任・集計担当の先生向け。</small><span class="mode-indicator"><span class="when-idle">この形式を選ぶ →</span><span class="when-active">✓ 選択中</span></span></span></button>
 <button type="button" class="pick mode action-card" data-mode="station" aria-pressed="false"><span class="artifact-preview" id="sample-station" aria-hidden="true"></span><span class="mode-copy"><strong>測定場所ごとの記録用紙を作る</strong><small>種目ごとに分けて、測定担当へ配布。</small><span class="mode-indicator"><span class="when-idle">この形式を選ぶ →</span><span class="when-active">✓ 選択中</span></span></span></button>
 <button type="button" class="pick mode action-card" data-mode="individual" aria-pressed="false"><span class="artifact-preview" id="sample-individual" aria-hidden="true"></span><span class="mode-copy"><strong>児童一人ひとりの記録カードを作る</strong><small>一人分ずつ切り離し、手渡せるカード。</small><span class="mode-indicator"><span class="when-idle">この形式を選ぶ →</span><span class="when-active">✓ 選択中</span></span></span></button>
-</div><fieldset id="station-field" hidden><legend>印刷する種目（複数選択可）</legend><div class="station-picks" id="station-buttons"></div><div class="actions" style="margin-top:6px"><button type="button" class="secondary" id="station-all">全選択</button><button type="button" class="secondary" id="station-none">全解除</button></div></fieldset></section>
+</div><fieldset id="station-field" hidden><legend>印刷する種目（複数選択可）</legend><div class="station-picks" id="station-buttons"></div><div class="actions" style="margin-top:6px"><button type="button" class="secondary" id="station-all">全選択</button><button type="button" class="secondary" id="station-none">全解除</button></div></fieldset><a class="jump-link mobile-roster-link" href="#roster-panel">児童名簿を入力する ↓</a></section>
 <main class="workspace" id="workspace">
 <aside class="settings" aria-label="記録用紙の設定">
 <section class="panel stack"><h2><span class="step">2</span>学級・実施日</h2><fieldset class="choice"><legend>学年</legend><div class="buttons six" id="grade-buttons"></div></fieldset><fieldset class="choice"><legend>組</legend><div class="buttons six" id="class-buttons"></div><label class="field"><small>7組以上・特別支援学級などは直接入力</small><input id="class-custom" type="text" value="1組" maxlength="24" autocomplete="off" aria-label="学級名"></label></fieldset>
@@ -150,9 +169,9 @@ let plan=[], renderTimer, fileMessage="", undoRoster=null, fileLoading=false;
 
 function miniature(mode){
  const grid=(headers,rows)=>'<span class="mini-grid" style="--mini-score-columns:'+(headers.length-1)+'">'+headers.map((x,i)=>'<span class="mini-cell mini-head'+(i===0?' sample-name':'')+'">'+esc(x)+'</span>').join("")+Array.from({length:rows},(_,r)=>headers.map((_,i)=>'<span class="mini-cell'+(i===0?' sample-name':'')+'">'+(i===0?String(r+1):'')+'</span>').join("")).join("")+'</span>';
- if(mode==="individual")return '<span class="mini-sheet"><span class="mini-title">個人記録カード</span><span class="mini-cards">'+Array.from({length:4},(_,i)=>'<span class="mini-card"><span class="mini-title">No. '+(i+1)+'</span>'+grid(["種目","1","2"],4)+'</span>').join("")+'</span></span>';
- const headers=mode==="station"?["氏名","1回","2回","備考"]:["氏名","握力","上体","前屈","横とび","走","跳","投"];
- return '<span class="mini-sheet"><span class="mini-title">'+(mode==="station"?"立ち幅とび 記録用紙":"新体力テスト 一覧")+'</span>'+grid(headers,6)+'</span>';
+ if(mode==="individual")return '<span class="mini-sheet"><span class="mini-title">個人記録カード</span><span class="mini-cards">'+Array.from({length:4},(_,i)=>'<span class="mini-card"><span class="mini-title">No. '+(i+1)+'</span>'+grid(["種目","1","2"],2)+'</span>').join("")+'</span></span>';
+ const headers=mode==="station"?["氏名","1回","2回","備考"]:["氏名","握","上","前","横","シャ","走","跳","投"];
+ return '<span class="mini-sheet"><span class="mini-title">'+(mode==="station"?"立ち幅とび 記録用紙":"新体力テスト 一覧")+'</span>'+grid(headers,4)+'</span>';
 }
 ["class","station","individual"].forEach(mode=>$("sample-"+mode).innerHTML=miniature(mode));
 function forgetUndo(){undoRoster=null;$("undo-clear").hidden=true;}
