@@ -60,7 +60,7 @@ with sync_playwright() as p:
     expect(page.locator("#print-button")).to_be_enabled()
     check("keyboard selects station", page.locator('[data-station="run"]').get_attribute("aria-pressed")=="true")
     page.locator("#file").set_input_files({"name":"roster.csv","mimeType":"text/csv","buffer":"出席番号,氏名\n3,サンプル児童003\n8,サンプル児童008".encode()})
-    expect(page.locator("#roster")).to_contain_text("サンプル児童008")
+    expect(page.locator("#roster")).to_have_value(re.compile("サンプル児童008"))
     expect(page.locator("#summary")).to_contain_text("2人")
     check("CSV import original student number", "8" in page.locator(".sheet .num").last.inner_text())
     page.locator("#clear").click()
@@ -94,7 +94,8 @@ with sync_playwright() as p:
             page.locator("#average").set_checked(True)
             page.locator("#mirror").set_checked(True)
         page.locator("#memo").set_checked(stress)
-        page.locator(f'[data-tone="{"mono" if stress else "color"}"]').click()
+        tone = "mono" if stress else "color"
+        page.locator(f'[data-tone="{tone}"]').click()
         page.wait_for_timeout(160)
         expect(page.locator("#print-button")).to_be_enabled()
         count_expected = page.locator(".sheet").count()
